@@ -8,7 +8,16 @@
 </head>
 <body>
 <header>
-<div class="header-top"><button id="langToggle" class="lang-btn" type="button">English</button></div>
+<div class="header-top">
+  <div class="lang-dropdown" id="langDropdown">
+    <button type="button" id="langTrigger" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+      <span id="currentLangFlag" class="flag-box"></span>
+      <span id="currentLangName">العربية</span>
+      <span class="lang-arrow">▾</span>
+    </button>
+    <ul id="langMenu" class="lang-menu" role="listbox" hidden></ul>
+  </div>
+</div>
 <div class="ornament">۞</div>
 <h1 data-i18n="appTitle">القرآن الكريم</h1>
 <p data-i18n="reciterName">بصوت الشيخ محمود خليل الحصري</p>

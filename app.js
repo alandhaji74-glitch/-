@@ -3,11 +3,15 @@ const AUDIO_BASE = "https://cdn.mp3quran.net/audio/mahmoud-husary/r1/";
 const audio = document.getElementById("audio");
 const list = document.getElementById("surahList");
 const statusEl = document.getElementById("status");
-const langToggleBtn = document.getElementById("langToggle");
+const langDropdown = document.getElementById("langDropdown");
+const langTrigger = document.getElementById("langTrigger");
+const langMenu = document.getElementById("langMenu");
+const currentLangFlag = document.getElementById("currentLangFlag");
+const currentLangName = document.getElementById("currentLangName");
 
 let lang = getSavedLang();
 let selected = 1;
-let surahs = SURAHS.map((item, i) => ({ number: i + 1, ar: item.ar, en: item.en }));
+let surahs = SURAHS.map((item, i) => ({ number: i + 1, ...item }));
 let ayahTimings = [];
 let currentAyah = 1;
 let verseCount = 0;
@@ -21,11 +25,52 @@ function audioUrl(n) { return AUDIO_BASE + pad(n) + ".mp3"; }
 function setStatus(msg) { statusEl.textContent = msg; }
 function surahLabel(n) { return getSurahName(n, lang, true); }
 
+function renderLangSelector() {
+  const activeObj = LANG_OPTIONS.find(o => o.code === lang) || LANG_OPTIONS[0];
+  currentLangFlag.innerHTML = activeObj.flagSvg;
+  currentLangName.textContent = activeObj.label;
+
+  langMenu.innerHTML = "";
+  LANG_OPTIONS.forEach(opt => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lang-option" + (opt.code === lang ? " active" : "");
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", opt.code === lang ? "true" : "false");
+    btn.innerHTML = `<span class="flag-box">${opt.flagSvg}</span><span>${opt.label}</span>`;
+    btn.onclick = () => {
+      lang = opt.code;
+      setSavedLang(lang);
+      closeLangMenu();
+      applyLanguageUI();
+    };
+    li.appendChild(btn);
+    langMenu.appendChild(li);
+  });
+}
+
+function closeLangMenu() {
+  langMenu.hidden = true;
+  langTrigger.setAttribute("aria-expanded", "false");
+}
+
+langTrigger.onclick = (e) => {
+  e.stopPropagation();
+  const isOpen = !langMenu.hidden;
+  langMenu.hidden = isOpen;
+  langTrigger.setAttribute("aria-expanded", String(!isOpen));
+};
+
+document.addEventListener("click", (e) => {
+  if (!langDropdown.contains(e.target)) closeLangMenu();
+});
+
 function applyLanguageUI() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.title = t(lang, "pageTitle");
-  langToggleBtn.textContent = t(lang, "langToggleBtn");
+  renderLangSelector();
 
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
@@ -40,12 +85,6 @@ function applyLanguageUI() {
   render(document.getElementById("search").value);
 }
 
-langToggleBtn.onclick = () => {
-  lang = lang === "ar" ? "en" : "ar";
-  setSavedLang(lang);
-  applyLanguageUI();
-};
-
 function render(filter = "") {
   const q = filter.trim().toLowerCase();
   list.innerHTML = "";
@@ -54,6 +93,8 @@ function render(filter = "") {
       !q ||
       s.ar.includes(filter.trim()) ||
       s.en.toLowerCase().includes(q) ||
+      s.bg.toLowerCase().includes(q) ||
+      s.kmr.toLowerCase().includes(q) ||
       String(s.number).includes(q)
     )
     .forEach(s => {
@@ -63,7 +104,7 @@ function render(filter = "") {
       const place = (s.number === 1 || s.number === 9 || s.number >= 87)
         ? t(lang, "meccan")
         : t(lang, "medinan");
-      const displayName = lang === "en" ? s.en : s.ar;
+      const displayName = s[lang] || s.ar;
       const badge = savedSurahs.has(s.number) ? t(lang, "downloadedTag") : "";
       b.innerHTML = `<span class="num">${s.number}</span><span>${displayName}<br><small>${place}</small></span><span class="downloaded" id="d${s.number}">${badge}</span>`;
       b.onclick = () => choose(s.number);
