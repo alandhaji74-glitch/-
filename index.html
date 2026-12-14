@@ -16,6 +16,7 @@
 </header>
 <main>
 <section class="intro"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><p data-i18n="introText">استمع واقرأ، واحفظ السور على جهازك للاستماع دون إنترنت.</p></section>
+
 <section class="player card">
 <div class="now"><span data-i18n="selectedSurahLabel">السورة المختارة</span><strong id="currentName">الفاتحة</strong></div>
 <audio id="audio" controls preload="metadata"></audio>
@@ -29,13 +30,21 @@
 <p id="status" role="status" data-i18n="initialStatus">اختر سورة للبدء.</p>
 <div class="progress"><div id="progressBar"></div></div>
 </section>
-<section class="card">
-<div class="section-head"><h2 data-i18n="surahsHeading">سور القرآن الكريم</h2><input id="search" type="search" placeholder="ابحث عن سورة..."></div>
-<div id="surahList" class="surah-list"><p data-i18n="loadingSurahs">جارٍ تحميل قائمة السور...</p></div>
+
+<section class="card top-search-card">
+<div class="search-bar-wrap">
+<input id="search" class="top-search-input" type="search" placeholder="ابحث عن سورة...">
+</div>
 </section>
+
 <section class="card reading">
 <div class="section-head"><h2 id="readTitle">قراءة القرآن</h2><span class="muted" data-i18n="uthmaniLabel">الرسم العثماني</span></div>
 <div id="verses" class="verses" data-i18n="chooseSurahPrompt">اختر سورة لعرض آياتها.</div>
+</section>
+
+<section class="card">
+<div class="section-head"><h2 data-i18n="surahsHeading">سور القرآن الكريم</h2></div>
+<div id="surahList" class="surah-list"><p data-i18n="loadingSurahs">جارٍ تحميل قائمة السور...</p></div>
 </section>
 </main>
 <footer><span data-i18n="footerDua">اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</span><br><small data-i18n="footerCredit">تطوير التطبيق: Aland Haji</small></footer>
